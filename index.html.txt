@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giáng Sinh Yêu Thương • Tặng Vợ Yêu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 20%, #1c102b 0%, #0d0816 55%, #06030b 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-script {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        @keyframes popPolaroid {
+            0% { opacity: 0; transform: scale(0.65) rotate(-4deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        .polaroid-enter {
+            animation: popPolaroid 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes treeConvergeFlash {
+            0% { opacity: 0; transform: translateY(-8px) scale(0.92); }
+            25% { opacity: 1; transform: translateY(0) scale(1.03); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .tree-converged-badge {
+            animation: treeConvergeFlash 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes pinkGlowPulse {
+            0%, 100% {
+                box-shadow: 0 0 28px rgba(244, 114, 182, 0.55), 0 0 60px rgba(255, 255, 255, 0.25);
+            }
+            50% {
+                box-shadow: 0 0 42px rgba(251, 113, 133, 0.85), 0 0 80px rgba(255, 255, 255, 0.42);
+            }
+        }
+        .pink-love-card {
+            background: linear-gradient(155deg, rgba(244, 114, 182, 0.94), rgba(219, 39, 119, 0.92) 55%, rgba(190, 24, 93, 0.95));
+            border: 3.5px solid #ffffff;
+            animation: pinkGlowPulse 2.8s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pink-love-card::before {
+            content: "";
+            position: absolute;
+            top: -120%;
+            left: -120%;
+            width: 80%;
+            height: 320%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+            transform: rotate(24deg);
+            animation: cardShimmer 4.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes cardShimmer {
+            0%, 70% { left: -120%; }
+            100% { left: 160%; }
+        }
+
+        @keyframes pointerBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+        .pointer-hint-bounce {
+            animation: pointerBounce 1.25s ease-in-out infinite;
+        }
+
+        @keyframes giftFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-9px) scale(1.04); }
+        }
+        .gift-box-float {
+            animation: giftFloat 1.8s ease-in-out infinite;
+        }
+
+        @keyframes welcomeBoardPop {
+            0% { opacity: 0; transform: scale(0.82) translateY(16px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .welcome-board-pop {
+            animation: welcomeBoardPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(244, 114, 182, 0.45);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen relative overflow-hidden">
+    <canvas id="bgStarCanvas" class="fixed inset-0 z-10 pointer-events-none"></canvas>
+    <canvas id="mainFxCanvas" class="fixed inset-0 z-20 pointer-events-none"></canvas>
+
+    <div class="fixed top-3 right-3 z-50 flex items-center gap-2">
+        <button id="musicToggleBtn" onclick="toggleMusicPlayback()"
+            class="px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 backdrop-blur-md text-xs font-medium text-pink-100 shadow-lg transition cursor-pointer">
+            🎵 Nhạc: Tắt
+        </button>
+        <button onclick="openCustomizeModal()"
+            class="px-3 py-2 rounded-full bg-pink-500/25 hover:bg-pink-500/40 border border-pink-300/40 backdrop-blur-md text-xs font-semibold text-pink-100 shadow-lg transition cursor-pointer">
+            ⚙️ Tùy chỉnh
+        </button>
+    </div>
+
+    <div id="toastMessage"
+        class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-pink-600/95 border border-white/50 text-xs sm:text-sm font-medium text-white shadow-2xl backdrop-blur-md transition-all">
+    </div>
+
+    <!-- STAGE 1: Màn hình khóa mã PIN -->
+    <section id="stage1Lock" class="fixed inset-0 z-30 flex flex-col items-center justify-center px-4 py-6">
+        <div class="w-full max-w-sm rounded-3xl bg-white/10 border border-white/25 backdrop-blur-xl p-6 sm:p-7 shadow-[0_0_50px_rgba(244,114,182,0.22)] text-center">
+            <div class="text-3xl mb-2">🎄❄️💖</div>
+            <h1 id="lockTitle" class="font-script text-3xl sm:text-4xl font-bold text-pink-200 drop-shadow">
+                Nhập Mật Khẩu
+            </h1>
+            <p id="lockSubtitle" class="text-xs sm:text-sm text-pink-100/85 mt-1.5">
+                Nhập mật mã bí mật để mở món quà Giáng sinh nha vợ yêu
+            </p>
+            <p id="lockHint" class="text-xs sm:text-sm text-pink-200 font-medium mt-2 mb-5 px-3 py-1.5 rounded-xl bg-white/10 border border-pink-300/25">
+                💡 Gợi ý: ngày mình quen nhau là ngày mấy tar?
+            </p>
+
+            <div id="pinDotsContainer" class="flex items-center justify-center gap-4 mb-6">
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-pink-200/80 bg-transparent transition-all duration-200"></span>
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-pink-200/80 bg-transparent transition-all duration-200"></span>
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-pink-200/80 bg-transparent transition-all duration-200"></span>
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-pink-200/80 bg-transparent transition-all duration-200"></span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 max-w-[260px] mx-auto">
+                <button type="button" onclick="pressDigit('1')" class="py-3 rounded-2xl bg-white/10 hover:bg-pink-400/30 active:scale-95 border border-white/20 text-lg font-semibold transition cursor-pointer">1</button>
+                <button type="button" onclick="pressDigit('2')" class="py-3 rounded-2xl bg-white/10 hover:bg-pink-400/30 active:scale-95 border border-white/20 text-lg font-semibold transition cursor-pointer">2</button>
+                <button type="button" onclick="pressDigit('3')" class="py-3 rounded-2xl bg-white/10 hover:bg-pink-400/30 active:scale-95 border border-white/20 text-lg font-semibold transition cursor-pointer">3</button>
+                <button type="button" onclick="pressDigit('4')" class="py-3 rounded-2xl bg-white/10 hover:bg-pink-400/30 active:scale-95 border border-white/20 text-lg font-semibold transition cursor-pointer">4</button>
+                <button type="button" onclick="pressDigit('5')" class="py-3 rounded-2xl bg-white/10 hover:bg-pink-400/30 active:scale-95 border border-white/20 text-lg font-semibold transition cursor-pointer">5</button>
+                <button type="button" onclick="pressDigit('6')" class="py-3 rounded-2xl bg-white/10 hover:bg-pink-400/30 active:scale-95 border border-white/20 text-lg font-semibold transition cursor-pointer">6</button>
+                <button type="button" onclick="pressDigit('7')" class="py-3 rounded-2xl bg-white/10 hover:bg-pink-400/30 active:scale-95 border border-white/20 text-lg font-semibold transition cursor-pointer">7</button>
+                <button type="button" onclick="pressDigit('8')" class="py-3 rounded-2xl bg-white/10 hover:bg-pink-400/30 active:scale-95 border border-white/20 text-lg font-semibold transition cursor-pointer">8</button>
+                <button type="button" onclick="pressDigit('9')" class="py-3 rounded-2xl bg-white/10 hover:bg-pink-400/30 active:scale-95 border border-white/20 text-lg font-semibold transition cursor-pointer">9</button>
+                <button type="button" onclick="clearPinInput()" class="py-3 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-xs font-medium text-pink-200 transition cursor-pointer">Xóa</button>
+                <button type="button" onclick="pressDigit('0')" class="py-3 rounded-2xl bg-white/10 hover:bg-pink-400/30 active:scale-95 border border-white/20 text-lg font-semibold transition cursor-pointer">0</button>
+                <button type="button" onclick="deleteDigit()" class="py-3 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-sm font-semibold text-pink-200 transition cursor-pointer">⌫</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bảng chúc mừng sau khi nhập đúng mật khẩu -->
+    <section id="unlockWelcomeModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/65 backdrop-blur-md p-4">
+        <div class="pink-love-card welcome-board-pop w-full max-w-sm rounded-3xl p-6 sm:p-7 text-center text-white">
+            <div class="text-4xl mb-2">🎉💖🎄</div>
+            <h2 id="welcomeBoardTitle" class="font-script text-3xl sm:text-4xl font-bold text-white drop-shadow">
+                Chúc Mừng Vợ Yêu!
+            </h2>
+            <p id="welcomeBoardMessage" class="mt-3 text-sm sm:text-base font-semibold text-pink-50 leading-relaxed">
+                anh tặng vợ món quà
+            </p>
+            <button type="button" onclick="continueFromWelcomeBoard()"
+                class="mt-6 w-full py-3 rounded-2xl bg-white text-pink-600 hover:bg-pink-50 active:scale-95 font-bold text-sm sm:text-base shadow-lg transition cursor-pointer">
+                click!!
+            </button>
+        </div>
+    </section>
+
+    <!-- STAGE 2: Overlay cây thông hạt trắng bạc, bướm neon, đèn neon, thỏ nhảy & nút mở tâm thư -->
+    <div id="stage2TreeOverlay" class="fixed inset-0 z-20 hidden flex-col items-center justify-between pointer-events-none">
+        <div id="treeTopStatusPill" class="mt-4 sm:mt-5 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-[11px] sm:text-xs text-pink-100 tracking-wide pointer-events-none transition-all duration-300">
+            🎄 Cây thông trắng lộng lẫy • Bướm neon, đèn neon & thỏ nhảy ✨
+        </div>
+
+        <div id="treeTouchZone" class="flex-1 w-full pointer-events-none"></div>
+
+        <div class="mb-6 sm:mb-8 flex flex-col items-center pointer-events-auto px-4">
+            <div class="pointer-hint-bounce flex flex-col items-center mb-1.5 select-none">
+                <span class="px-3.5 py-1 rounded-full bg-pink-500/90 border border-white text-white text-xs sm:text-sm font-bold shadow-[0_0_20px_rgba(244,114,182,0.9)]">
+                    tâm thư của anh nè vợ ơi!!!!
+                </span>
+                <span class="text-xl sm:text-2xl text-pink-200 drop-shadow-[0_0_10px_rgba(255,255,255,0.85)] leading-none mt-0.5">
+                    👇
+                </span>
+            </div>
+
+            <button id="openLetterBtn" onclick="openLoveLetterStage()"
+                class="px-6 py-3 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-pink-500 hover:brightness-110 active:scale-95 border-2 border-white text-white font-semibold text-sm sm:text-base shadow-[0_0_28px_rgba(244,114,182,0.8)] transition cursor-pointer">
+                anh tặng vợ yêu hí hí 🎄
+            </button>
+        </div>
+    </div>
+
+    <!-- Popup ảnh Polaroid -->
+    <div id="treePhotoPopup" onclick="closeTreePhotoPopup(event)"
+        class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div id="polaroidCard" onclick="event.stopPropagation()"
+            class="polaroid-enter w-full max-w-xs sm:max-w-sm rounded-3xl bg-white text-slate-800 p-3.5 pb-5 shadow-[0_0_45px_rgba(244,114,182,0.65)] relative">
+            <button onclick="closeTreePhotoPopup()"
+                class="w-8 h-8 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white text-sm font-bold flex items-center justify-center absolute -top-3 -right-3 shadow-lg cursor-pointer">
+                ✕
+            </button>
+            <div class="w-full aspect-[3/4] rounded-2xl overflow-hidden bg-pink-50 flex items-center justify-center">
+                <img id="treePopupImg" src="" alt="Kỷ niệm của vợ" onerror="handleImageFallback(this)"
+                    class="w-full h-full object-cover transition-opacity duration-200">
+            </div>
+            <p id="treePopupCaption" class="mt-3.5 text-center font-script text-2xl text-pink-600 font-bold leading-snug">
+            </p>
+        </div>
+    </div>
+
+    <!-- STAGE 3: Tấm thiệp tâm thư màu hồng viền trắng -->
+    <section id="stage3Letter" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/55 backdrop-blur-md p-4 overflow-y-auto">
+        <div class="pink-love-card w-full max-w-md rounded-3xl p-5 sm:p-7 text-white my-auto">
+            <div class="flex justify-center -mt-1 mb-2">
+                <div class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-white/25 border border-white/70 text-xs font-bold tracking-wide shadow">
+                    <span>🎀</span>
+                    <span>Tâm Thư Giáng Sinh</span>
+                    <span>🎀</span>
+                </div>
+            </div>
+
+            <div class="rounded-2xl bg-black/20 border border-white/45 p-4 sm:p-5 backdrop-blur-sm">
+                <div id="letterTypedContainer" class="text-sm sm:text-base leading-relaxed whitespace-pre-line font-medium text-white min-h-[190px] sm:min-h-[215px]">
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-2.5">
+                <button onclick="backToTreeStage()"
+                    class="px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/50 text-xs sm:text-sm font-semibold text-white transition cursor-pointer">
+                    ← Xem cây thông
+                </button>
+                <button onclick="enterGiftOrbitStage()"
+                    class="px-5 py-2.5 rounded-full bg-white text-pink-600 hover:bg-pink-50 active:scale-95 text-xs sm:text-sm font-bold shadow-lg transition cursor-pointer">
+                    kho báu của anh
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- STAGE 4: Hộp quà bí mật & Vòng xoáy thiên cầu ảnh 3D quanh cây thông -->
+    <div id="stage4OrbitStage" class="fixed inset-0 z-30 hidden flex-col items-center justify-end pb-16 sm:pb-20 pointer-events-none">
+        <div id="orbit3dContainer" class="fixed inset-0 pointer-events-none"></div>
+
+        <div id="giftBoxTrigger" onclick="openSecretGiftBox()"
+            class="gift-box-float pointer-events-auto cursor-pointer flex flex-col items-center mb-2">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-pink-400 via-rose-500 to-pink-600 border-2 border-white shadow-[0_0_35px_rgba(244,114,182,0.9)] flex flex-col items-center justify-center relative">
+                <div class="text-4xl sm:text-5xl">🎁</div>
+            </div>
+            <span class="mt-2 px-4 py-1 rounded-full bg-white/90 text-pink-600 font-bold text-xs sm:text-sm shadow-lg">
+                this is kho báu-))
+            </span>
+        </div>
+
+        <div id="orbitHintPill" class="hidden pointer-events-auto bg-white/15 border border-white/30 backdrop-blur-md text-pink-100 text-[11px] sm:text-xs font-semibold px-4 py-1.5 rounded-full shadow-lg transition-all duration-300">
+            ✨ Vuốt ngang để xoay vòng ký ức • Chạm vào ảnh để phóng to ✨
+        </div>
+    </div>
+
+    <!-- Lightbox phóng to ảnh -->
+    <div id="photoLightbox" onclick="closeLightbox(event)"
+        class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-black/85 backdrop-blur-md p-4 opacity-0 transition-opacity duration-200">
+        <button onclick="closeLightbox()"
+            class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white text-lg font-bold flex items-center justify-center fixed top-4 left-4 cursor-pointer">
+            ✕
+        </button>
+
+        <div onclick="event.stopPropagation()" class="w-full max-w-md flex flex-col items-center">
+            <div class="w-full max-h-[68vh] aspect-[3/4] rounded-3xl overflow-hidden border-2 border-pink-300/60 shadow-[0_0_50px_rgba(244,114,182,0.5)] bg-slate-900 flex items-center justify-center">
+                <img id="lightboxImage" src="" alt="Ảnh kỷ niệm phóng to" onerror="handleImageFallback(this)"
+                    class="w-full h-full object-cover transition-opacity duration-150">
+            </div>
+
+            <p id="lightboxCounter" class="mt-3 text-xs sm:text-sm text-pink-100 font-medium text-center px-2">
+            </p>
+
+            <div class="mt-4 flex items-center gap-4">
+                <button onclick="navigateLightbox(-1)"
+                    class="px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-sm font-semibold text-white transition cursor-pointer">
+                    ← Ảnh trước
+                </button>
+                <button onclick="navigateLightbox(1)"
+                    class="px-5 py-2.5 rounded-full bg-pink-500 hover:bg-pink-400 text-sm font-bold text-white shadow-lg transition cursor-pointer">
+                    Ảnh sau →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tùy chỉnh nội dung, ảnh & nhạc -->
+    <div id="customizeModal" onclick="closeCustomizeModal(event)"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4 overflow-y-auto">
+        <div onclick="event.stopPropagation()"
+            class="w-full max-w-lg rounded-3xl bg-[#1c102b] border border-pink-300/35 p-5 sm:p-6 text-white shadow-2xl my-auto max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg sm:text-xl font-bold text-pink-200">⚙️ Tùy Chỉnh Món Quà</h2>
+                <button onclick="closeCustomizeModal()" class="text-pink-200 hover:text-white text-xl font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-4 text-xs sm:text-sm">
+                <div>
+                    <label class="block text-pink-200 mb-1 font-medium">Mật khẩu 4 số</label>
+                    <input id="cfgPasscode" type="text" maxlength="4"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white focus:outline-none focus:border-pink-400">
+                </div>
+
+                <div>
+                    <label class="block text-pink-200 mb-1 font-medium">Tiêu đề màn khóa</label>
+                    <input id="cfgLockTitle" type="text"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white focus:outline-none focus:border-pink-400">
+                </div>
+
+                <div>
+                    <label class="block text-pink-200 mb-1 font-medium">Lời nhắn màn khóa</label>
+                    <input id="cfgLockSubtitle" type="text"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white focus:outline-none focus:border-pink-400">
+                </div>
+
+                <div>
+                    <label class="block text-pink-200 mb-1 font-medium">Gợi ý mật khẩu</label>
+                    <input id="cfgLockHint" type="text"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white focus:outline-none focus:border-pink-400">
+                </div>
+
+                <div>
+                    <label class="block text-pink-200 mb-1 font-medium">Chữ trên nút mở thư</label>
+                    <input id="cfgOpenLetterBtn" type="text"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white focus:outline-none focus:border-pink-400">
+                </div>
+
+                <div>
+                    <label class="block text-pink-200 mb-1 font-medium">Nội dung tâm thư</label>
+                    <textarea id="cfgLetterText" rows="6"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white focus:outline-none focus:border-pink-400"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-pink-200 mb-1 font-medium">Đường dẫn file nhạc / lời nhắn (.mp3)</label>
+                    <input id="cfgAudioUrl" type="text"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white focus:outline-none focus:border-pink-400">
+                    <div class="mt-2 flex items-center gap-2">
+                        <label class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs cursor-pointer">
+                            🎧 Chọn file nhạc từ máy
+                            <input type="file" accept="audio/*" onchange="handleAudioFileUpload(event)" class="hidden">
+                        </label>
+                        <span id="audioUploadLabel" class="text-xs text-pink-200/80"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-pink-200 mb-1 font-medium">Chọn ảnh của bạn từ máy tính / điện thoại</label>
+                    <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-pink-500/30 hover:bg-pink-500/45 border border-pink-300/40 text-xs font-semibold cursor-pointer">
+                        🖼️ Chọn ảnh của bạn
+                        <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(event)" class="hidden">
+                    </label>
+                    <p id="uploadCountLabel" class="mt-1.5 text-xs text-pink-200/85">
+                        Đặt file ảnh chung thư mục với file HTML hoặc chọn ảnh tại đây để hiển thị ảnh của bạn.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-2.5">
+                <button onclick="resetAllDefaults()"
+                    class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-pink-200 cursor-pointer">
+                    Khôi phục mặc định
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeCustomizeModal()"
+                        class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer">
+                        Hủy
+                    </button>
+                    <button onclick="saveCustomConfig()"
+                        class="px-5 py-2 rounded-xl bg-pink-500 hover:bg-pink-400 text-xs font-bold text-white shadow-lg cursor-pointer">
+                        Lưu & Áp dụng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bgMusicPlayer" loop preload="auto"></audio>
+
+    <script>
+        // Cấu hình mặc định của món quà Giáng sinh
+        const DEFAULT_CONFIG = {
+            passcode: '1810',
+            lockTitle: 'Nhập Mật Khẩu',
+            lockSubtitle: 'Nhập mật mã bí mật để mở món quà Giáng sinh nha vợ yêu',
+            lockHint: '💡 Gợi ý: ngày mình quen nhau là ngày mấy tar?',
+            openLetterBtnText: 'anh tặng vợ yêu hí hí 🎄',
+            audioUrl: '7cf1cf57-cc5a-4eb5-aeef-892edad4a503.mp3',
+            letterText: [
+                'chào vợ yêu s1tg của anh <3',
+                'Giáng sinh này món quà lớn nhất của anh là có em bên cạnh cảm ơn em vì đã hi sinh cho anh mong muốn của anh là mình sẽ đón thêm nhiều nhiều nhiều giáng sinh cùng nhau nửa không chỉ dịp này mà còn sẽ là bước cùng nhau về chung một mái nhà',
+                '-anh yêu vợ<3-'
+            ].join('\n')
+        };
+
+        // Chú thích hiển thị khi xem ảnh kỷ niệm
+        const PHOTO_CAPTIONS = [
+            'anh1.jpg',
+            'anh2.jpg',
+            'anh3.jpg',
+            'anh4.jpg',
+            'anh5.jpg',
+            'anh6.jpg',
+            'anh7.jpg',
+            'anh8.jpg',
+            'anh9.jpg',
+            'anh10.jpg'
+        ];
+
+        // Danh sách ảnh cố định (bạn có thể điền tên file ảnh chung thư mục hoặc link ảnh trực tiếp)
+        const YOUR_PHOTOS = [];
+
+        // Tạo ảnh thẻ SVG dự phòng khi chưa gắn ảnh hoặc đường dẫn ảnh lỗi
+        function buildPlaceholderCard(idx) {
+            try {
+                const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+                    <defs>
+                        <linearGradient id="g${idx}" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fbcfe8"/>
+                            <stop offset="100%" stop-color="#f3e8ff"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="800" rx="36" fill="url(#g${idx})"/>
+                    <rect x="65" y="180" width="470" height="440" rx="28" fill="#ffffff" fill-opacity="0.9"/>
+                    <text x="300" y="340" font-size="78" text-anchor="middle">📷</text>
+                    <text x="300" y="425" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#be185d" text-anchor="middle">Ảnh của bạn chưa được thêm</text>
+                    <text x="300" y="472" font-family="Arial, sans-serif" font-size="20" fill="#475569" text-anchor="middle">Bấm Tùy chỉnh → Chọn ảnh của bạn</text>
+                    <text x="300" y="510" font-family="Arial, sans-serif" font-size="19" fill="#64748b" text-anchor="middle">hoặc đặt file ảnh chung thư mục HTML</text>
+                </svg>`;
+                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+            } catch (err) {
+                return '';
+            }
+        }
+
+        // Xử lý khi ảnh tải thất bại để tránh vỡ giao diện
+        function handleImageFallback(imgEl) {
+            if (!imgEl || imgEl.dataset.fallbackApplied === '1') return;
+            imgEl.dataset.fallbackApplied = '1';
+            const idx = parseInt(imgEl.dataset.photoIdx || '0', 10) || 0;
+            imgEl.src = buildPlaceholderCard(idx);
+        }
+
+        let config = { ...DEFAULT_CONFIG };
+        let userSelectedPhotos = [];
+        let pinInput = '';
+        let currentStage = 1;
+        let seenOrbitPhotoIndices = new Set();
+
+        // Hiển thị thông báo ngắn trên màn hình
+        function showToast(msg) {
+            const el = document.getElementById('toastMessage');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => {
+                el.classList.add('hidden');
+            }, 2400);
+        }
+
+        // Lấy danh sách ảnh đang hoạt động (ưu tiên ảnh đã chọn từ máy -> YOUR_PHOTOS -> ảnh thẻ dự phòng)
+        function getActivePhotos() {
+            if (userSelectedPhotos.length > 0) return userSelectedPhotos;
+            if (YOUR_PHOTOS.length > 0) return YOUR_PHOTOS;
+            return Array.from({ length: 6 }, (_, i) => buildPlaceholderCard(i));
+        }
+
+        // Đồng bộ nội dung cấu hình ra giao diện và thẻ audio
+        function applyConfigToUI() {
+            try {
+                document.getElementById('lockTitle').textContent = config.lockTitle;
+                document.getElementById('lockSubtitle').textContent = config.lockSubtitle;
+                document.getElementById('lockHint').textContent = config.lockHint;
+                document.getElementById('openLetterBtn').textContent = config.openLetterBtnText;
+                const audioEl = document.getElementById('bgMusicPlayer');
+                if (audioEl && config.audioUrl && audioEl.getAttribute('src') !== config.audioUrl) {
+                    audioEl.setAttribute('src', config.audioUrl);
+                }
+            } catch (err) {
+                console.error('Lỗi áp dụng cấu hình:', err);
+            }
+        }
+
+        // Cập nhật trạng thái các chấm mật khẩu 4 số
+        function updatePinDots(isError = false) {
+            const dots = document.querySelectorAll('#pinDotsContainer .pin-dot');
+            dots.forEach((dot, idx) => {
+                if (idx < pinInput.length) {
+                    dot.classList.add('bg-pink-400', 'scale-115', 'border-white');
+                } else {
+                    dot.classList.remove('bg-pink-400', 'scale-115', 'border-white');
+                }
+                if (isError) {
+                    dot.classList.add('border-rose-400', 'bg-rose-500/70');
+                } else {
+                    dot.classList.remove('border-rose-400', 'bg-rose-500/70');
+                }
+            });
+        }
+
+        // Cập nhật nhãn nút nhạc trên góc phải
+        function updateMusicButtonUI() {
+            const audioEl = document.getElementById('bgMusicPlayer');
+            const btn = document.getElementById('musicToggleBtn');
+            if (!audioEl || !btn) return;
+            const isPlaying = !audioEl.paused;
+            btn.textContent = isPlaying ? '🎵 Nhạc: Đang phát' : '🎵 Nhạc: Tắt';
+        }
+
+        // Phát nhạc/ghi âm sau thao tác mở khóa của người dùng
+        function startVoiceAndMusic() {
+            const audioEl = document.getElementById('bgMusicPlayer');
+            if (!audioEl || !config.audioUrl) return;
+            try {
+                if (audioEl.getAttribute('src') !== config.audioUrl) {
+                    audioEl.setAttribute('src', config.audioUrl);
+                }
+                audioEl.play().then(() => {
+                    updateMusicButtonUI();
+                }).catch(() => {
+                    updateMusicButtonUI();
+                });
+            } catch (err) {
+                updateMusicButtonUI();
+            }
+        }
+
+        // Bật hoặc tắt nhạc thủ công
+        function toggleMusicPlayback() {
+            const audioEl = document.getElementById('bgMusicPlayer');
+            if (!audioEl) return;
+            if (audioEl.paused) {
+                if (config.audioUrl && audioEl.getAttribute('src') !== config.audioUrl) {
+                    audioEl.setAttribute('src', config.audioUrl);
+                }
+                audioEl.play().then(updateMusicButtonUI).catch(() => {
+                    showToast('Chưa tìm thấy file nhạc .mp3, bạn có thể chọn nhạc trong Tùy chỉnh');
+                    updateMusicButtonUI();
+                });
+            } else {
+                audioEl.pause();
+                updateMusicButtonUI();
+            }
+        }
+
+        // Nhập từng chữ số mã PIN
+        function pressDigit(digit) {
+            if (pinInput.length >= 4) return;
+            pinInput += digit;
+            updatePinDots(false);
+
+            if (pinInput.length === 4) {
+                if (pinInput === config.passcode) {
+                    setTimeout(() => {
+                        triggerUnlockSuccess();
+                    }, 180);
+                } else {
+                    updatePinDots(true);
+                    showToast('Sai mật mã rồi vợ ơi, thử lại nhé 💖');
+                    setTimeout(() => {
+                        pinInput = '';
+                        updatePinDots(false);
+                    }, 420);
+                }
+            }
+        }
+
+        // Xóa 1 chữ số cuối
+        function deleteDigit() {
+            if (pinInput.length === 0) return;
+            pinInput = pinInput.slice(0, -1);
+            updatePinDots(false);
+        }
+
+        // Xóa toàn bộ mã PIN đang nhập
+        function clearPinInput() {
+            pinInput = '';
+            updatePinDots(false);
+        }
+
+        // Mở bảng chúc mừng vợ yêu khi nhập đúng mật khẩu
+        function triggerUnlockSuccess() {
+            startVoiceAndMusic();
+            const lockSec = document.getElementById('stage1Lock');
+            lockSec.style.opacity = '0';
+            lockSec.style.transition = 'opacity 0.35s ease';
+            setTimeout(() => {
+                lockSec.classList.add('hidden');
+                const welcomeModal = document.getElementById('unlockWelcomeModal');
+                welcomeModal.classList.remove('hidden');
+                welcomeModal.classList.add('flex');
+            }, 350);
+        }
+
+        // Chuyển từ bảng chúc mừng sang không gian cây thông
+        function continueFromWelcomeBoard() {
+            const welcomeModal = document.getElementById('unlockWelcomeModal');
+            welcomeModal.style.opacity = '0';
+            welcomeModal.style.transition = 'opacity 0.25s ease';
+            setTimeout(() => {
+                welcomeModal.classList.add('hidden');
+                welcomeModal.classList.remove('flex');
+                welcomeModal.style.opacity = '';
+                welcomeModal.style.transition = '';
+                enterTreeStage();
+            }, 250);
+        }
+
+        // Hỗ trợ nhập mã PIN bằng bàn phím
+        document.addEventListener('keydown', (e) => {
+            if (currentStage !== 1) return;
+            if (e.key >= '0' && e.key <= '9') {
+                pressDigit(e.key);
+            } else if (e.key === 'Backspace') {
+                deleteDigit();
+            } else if (e.key === 'Escape') {
+                clearPinInput();
+            }
+        });
+
+        // Canvas nền sao và tuyết rơi
+        const starCanvas = document.getElementById('bgStarCanvas');
+        const starCtx = starCanvas.getContext('2d');
+        let bgStars = [];
+        let snowFlakes = [];
+
+        function resizeStarCanvas() {
+            starCanvas.width = window.innerWidth;
+            starCanvas.height = window.innerHeight;
+        }
+
+        function initBgStarsAndSnow() {
+            bgStars = Array.from({ length: 85 }, () => ({
+                x: Math.random() * starCanvas.width,
+                y: Math.random() * starCanvas.height,
+                r: Math.random() * 1.7 + 0.5,
+                alpha: Math.random() * 0.75 + 0.2,
+                delta: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? 1 : -1)
+            }));
+
+            snowFlakes = Array.from({ length: 65 }, () => ({
+                x: Math.random() * starCanvas.width,
+                y: Math.random() * starCanvas.height,
+                r: Math.random() * 2.5 + 1,
+                vy: Math.random() * 1.1 + 0.5,
+                vx: Math.random() * 0.6 - 0.3,
+                alpha: Math.random() * 0.65 + 0.25
+            }));
+        }
+
+        function renderBgStarsAndSnow() {
+            starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+
+            for (const s of bgStars) {
+                s.alpha += s.delta;
+                if (s.alpha <= 0.15 || s.alpha >= 0.95) s.delta *= -1;
+                starCtx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                starCtx.beginPath();
+                starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                starCtx.fill();
+            }
+
+            for (const f of snowFlakes) {
+                f.y += f.vy;
+                f.x += f.vx;
+                if (f.y > starCanvas.height + 10) {
+                    f.y = -10;
+                    f.x = Math.random() * starCanvas.width;
+                }
+                if (f.x > starCanvas.width + 10) f.x = -10;
+                if (f.x < -10) f.x = starCanvas.width + 10;
+
+                starCtx.fillStyle = `rgba(255, 240, 248, ${f.alpha})`;
+                starCtx.beginPath();
+                starCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                starCtx.fill();
+            }
+        }
+
+        // Canvas chính: cây thông trắng bạc xoay 3D, ngôi sao hồng, đèn neon, bướm neon & thỏ nhảy
+        const fxCanvas = document.getElementById('mainFxCanvas');
+        const fxCtx = fxCanvas.getContext('2d');
+
+        let treeParticles = [];
+        let treeRotationAngle = 0;
+        let treeFormationProgress = 0;
+        let showTree = false;
+        let neonLights = [];
+        let neonButterflies = [];
+        let hoppingBunnies = [];
+        let tapSparkles = [];
+        let treeConvergencePulse = 0;
+
+        // Khởi tạo các hạt cấu tạo cây thông chủ đạo màu trắng bạc
+        function buildWhiteSilverTreeParticles() {
+            treeParticles = [];
+            const total = 720;
+            const palette = ['#ffffff', '#ffffff', '#f8fafc', '#f1f5f9', '#e2e8f0', '#fbcfe8'];
+            for (let i = 0; i < total; i++) {
+                const t = i / total;
+                const angle = i * 2.3999632 + (i % 7) * 0.08;
+                const isInteractiveOrb = i % 24 === 0;
+                const col = isInteractiveOrb ? '#ffffff' : palette[i % palette.length];
+                treeParticles.push({
+                    t,
+                    angle,
+                    radiusRatio: Math.pow(t, 0.86),
+                    size: isInteractiveOrb ? 4.8 : (Math.random() * 2.3 + 1.15),
+                    color: col,
+                    glowColor: isInteractiveOrb ? '#ffffff' : '#e2e8f0',
+                    isInteractiveOrb,
+                    twinklePhase: Math.random() * Math.PI * 2,
+                    twinkleSpeed: Math.random() * 0.06 + 0.025,
+                    startX: (Math.random() - 0.5) * 440,
+                    startY: (Math.random() - 0.5) * 440
+                });
+            }
+        }
+
+        // Khởi tạo chuỗi đèn neon quanh cây thông
+        function initNeonLights() {
+            const neonColors = [
+                { core: '#ffffff', glow: '#f472b6' },
+                { core: '#fef08a', glow: '#facc15' },
+                { core: '#bae6fd', glow: '#38bdf8' },
+                { core: '#fbcfe8', glow: '#ec4899' },
+                { core: '#bbf7d0', glow: '#4ade80' },
+                { core: '#ddd6fe', glow: '#a855f7' },
+                { core: '#fed7aa', glow: '#fb923c' },
+                { core: '#ffffff', glow: '#38bdf8' }
+            ];
+
+            neonLights = neonColors.map((pal, idx) => ({
+                t: 0.14 + (idx / neonColors.length) * 0.78,
+                baseAngle: (Math.PI * 2 * idx) / neonColors.length,
+                orbitExtra: 18 + (idx % 3) * 14,
+                speed: (idx % 2 === 0 ? 1 : -1) * 0.011,
+                pulsePhase: idx * 0.85,
+                coreColor: pal.core,
+                glowColor: pal.glow,
+                radius: 4.5 + (idx % 2) * 1.4
+            }));
+        }
+
+        // Khởi tạo đàn bướm phát sáng màu nâu neon, xanh dương neon và xanh lá neon
+        function initNeonButterflies() {
+            const butterflyPalette = [
+                { wingCore: '#d97706', wingAccent: '#b45309', glow: '#f59e0b' },
+                { wingCore: '#38bdf8', wingAccent: '#0284c7', glow: '#00e5ff' },
+                { wingCore: '#4ade80', wingAccent: '#16a34a', glow: '#22ff66' },
+                { wingCore: '#b45309', wingAccent: '#92400e', glow: '#fbbf24' },
+                { wingCore: '#22d3ee', wingAccent: '#0ea5e9', glow: '#38bdf8' },
+                { wingCore: '#86efac', wingAccent: '#22c55e', glow: '#4ade80' }
+            ];
+
+            neonButterflies = butterflyPalette.map((pal, idx) => ({
+                angle: (Math.PI * 2 * idx) / butterflyPalette.length,
+                orbitRadius: 95 + (idx % 3) * 28,
+                heightRatio: 0.2 + ((idx * 0.13) % 0.68),
+                verticalBobPhase: idx * 1.1,
+                wingPhase: idx * 0.9,
+                speed: (idx % 2 === 0 ? 1 : -1) * (0.0085 + idx * 0.0011),
+                scale: 0.9 + (idx % 3) * 0.14,
+                ...pal
+            }));
+        }
+
+        // Khởi tạo đàn thỏ trắng nhảy xung quanh chân cây thông
+        function initHoppingBunnies() {
+            hoppingBunnies = Array.from({ length: 6 }, (_, idx) => ({
+                angle: (Math.PI * 2 * idx) / 6,
+                orbitRx: 95 + (idx % 2) * 26,
+                orbitRy: 26 + (idx % 3) * 7,
+                speed: (idx % 2 === 0 ? 1 : -1) * (0.011 + idx * 0.0015),
+                hopPhase: idx * 1.05,
+                scale: 0.82 + (idx % 3) * 0.12
+            }));
+        }
+
+        // Vẽ ngôi sao hồng phát sáng trên đỉnh cây thông
+        function drawGlowingPinkStar(ctx, cx, cy, outerR, innerR) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.shadowColor = '#f472b6';
+            ctx.shadowBlur = 24;
+            ctx.fillStyle = '#fbcfe8';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const r = i % 2 === 0 ? outerR : innerR;
+                const a = (Math.PI * i) / 5 - Math.PI / 2;
+                const x = Math.cos(a) * r;
+                const y = Math.sin(a) * r;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Vẽ từng bóng đèn neon
+        function drawNeonBulb(ctx, x, y, radius, pulsePhase, coreColor, glowColor) {
+            const pulse = 0.75 + 0.25 * Math.sin(pulsePhase);
+            ctx.save();
+            ctx.shadowColor = glowColor;
+            ctx.shadowBlur = 18 * pulse;
+            ctx.fillStyle = coreColor;
+            ctx.beginPath();
+            ctx.arc(x, y, Math.max(1.5, radius * pulse), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Vẽ từng chú bướm neon đang vỗ cánh
+        function drawNeonButterfly(ctx, x, y, wingFlap, dir, scale, pal) {
+            const wingSpread = 0.35 + Math.abs(Math.sin(wingFlap)) * 0.65;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale * (dir >= 0 ? 1 : -1), scale);
+
+            ctx.shadowColor = pal.glow;
+            ctx.shadowBlur = 18;
+
+            ctx.save();
+            ctx.scale(wingSpread, 1);
+            ctx.fillStyle = pal.wingCore;
+            ctx.strokeStyle = pal.glow;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(-6.5, -3.5, 6.5, 4.5, -0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = pal.wingAccent;
+            ctx.beginPath();
+            ctx.ellipse(-5.5, 3, 4.8, 3.3, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.scale(wingSpread, 1);
+            ctx.fillStyle = pal.wingCore;
+            ctx.strokeStyle = pal.glow;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(6.5, -3.5, 6.5, 4.5, 0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = pal.wingAccent;
+            ctx.beginPath();
+            ctx.ellipse(5.5, 3, 4.8, 3.3, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 1.4, 5.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // Vẽ từng chú thỏ trắng nhảy nhót
+        function drawHoppingBunny(ctx, x, y, hopWave, dir, scale) {
+            const isAirborne = hopWave > 0;
+            const jumpHeight = isAirborne ? hopWave * 22 : 0;
+            const stretchY = isAirborne ? 1 + hopWave * 0.14 : 1 - Math.abs(hopWave) * 0.14;
+            const squashX = 1 / Math.sqrt(Math.max(0.75, stretchY));
+
+            ctx.save();
+            ctx.fillStyle = `rgba(15, 23, 42, ${isAirborne ? 0.25 : 0.45})`;
+            ctx.beginPath();
+            ctx.ellipse(x, y + 3, 13 * scale * (isAirborne ? 0.75 : 1), 4.5 * scale, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(x, y - jumpHeight);
+            ctx.scale((dir >= 0 ? 1 : -1) * scale * squashX, scale * stretchY);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(-3, -19, 3.2, 10, -0.14, 0, Math.PI * 2);
+            ctx.ellipse(3.5, -19, 3.2, 10, 0.16, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fbcfe8';
+            ctx.beginPath();
+            ctx.ellipse(-3, -19, 1.5, 6.5, -0.14, 0, Math.PI * 2);
+            ctx.ellipse(3.5, -19, 1.5, 6.5, 0.16, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.ellipse(0, -1, 10.5, 8.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(3, -9.5, 8.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-10.5, -1, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#1e1b4b';
+            ctx.beginPath();
+            ctx.arc(5.8, -10.5, 1.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(244, 114, 182, 0.65)';
+            ctx.beginPath();
+            ctx.ellipse(3.2, -7.8, 2.5, 1.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // Hiệu ứng tia sáng tụ hội khi hoàn thành xem vòng ký ức
+        function triggerTreeConvergenceCelebration(mode) {
+            treeConvergencePulse = 1;
+            const cx = fxCanvas.width * 0.5;
+            const cy = fxCanvas.height * 0.45;
+            for (let i = 0; i < 36; i++) {
+                const a = (Math.PI * 2 * i) / 36;
+                const spd = 2 + Math.random() * 4;
+                tapSparkles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(a) * spd,
+                    vy: Math.sin(a) * spd,
+                    r: 2.5 + Math.random() * 2,
+                    alpha: 1,
+                    color: i % 2 === 0 ? '#ffffff' : '#f472b6'
+                });
+            }
+            if (mode === 'tree') {
+                const pill = document.getElementById('treeTopStatusPill');
+                if (pill) {
+                    pill.textContent = '✨ Cây thông đã tụ hội trọn vẹn yêu thương cho vợ ✨';
+                    pill.classList.add('tree-converged-badge');
+                }
+            } else {
+                const orbitPill = document.getElementById('orbitHintPill');
+                if (orbitPill && !orbitPill.classList.contains('hidden')) {
+                    orbitPill.textContent = '✨ Vòng xoay 3D rực rỡ yêu thương • Chạm ảnh bất kỳ để ngắm lại ✨';
+                }
+            }
+        }
+
+        function resizeFxCanvas() {
+            fxCanvas.width = window.innerWidth;
+            fxCanvas.height = window.innerHeight;
+        }
+
+        // Vẽ toàn bộ hiệu ứng cây thông, đèn neon, bướm neon, thỏ nhảy và tia sáng
+        function renderMainFx() {
+            fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+            const cx = fxCanvas.width * 0.5;
+            const treeTopY = Math.max(85, fxCanvas.height * 0.16);
+            const treeHeight = Math.min(fxCanvas.height * 0.56, 390);
+            const treeBaseRadius = Math.min(fxCanvas.width * 0.28, 155);
+            const groundY = treeTopY + treeHeight + 14;
+
+            if (showTree) {
+                treeFormationProgress = Math.min(1, treeFormationProgress + 0.025);
+                treeRotationAngle += 0.01;
+
+                const ease = 1 - Math.pow(1 - treeFormationProgress, 3);
+
+                const treeAura = fxCtx.createRadialGradient(cx, treeTopY + treeHeight * 0.52, 12, cx, treeTopY + treeHeight * 0.52, treeHeight * 0.65);
+                treeAura.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+                treeAura.addColorStop(0.55, 'rgba(226, 232, 240, 0.08)');
+                treeAura.addColorStop(1, 'rgba(13, 8, 22, 0)');
+                fxCtx.save();
+                fxCtx.globalAlpha = ease;
+                fxCtx.fillStyle = treeAura;
+                fxCtx.beginPath();
+                fxCtx.arc(cx, treeTopY + treeHeight * 0.52, treeHeight * 0.65, 0, Math.PI * 2);
+                fxCtx.fill();
+                fxCtx.restore();
+
+                const projected = treeParticles.map(p => {
+                    const theta = p.angle + treeRotationAngle;
+                    const r3d = p.radiusRatio * treeBaseRadius * ease;
+                    const targetX = cx + Math.cos(theta) * r3d;
+                    const z = Math.sin(theta) * r3d;
+                    const targetY = treeTopY + p.t * treeHeight + z * 0.14;
+
+                    const convergePull = treeConvergencePulse > 0 ? Math.sin(treeConvergencePulse * Math.PI) * 0.12 : 0;
+                    const focusedR3d = r3d * (1 - convergePull);
+                    const finalTargetX = cx + Math.cos(theta) * focusedR3d;
+                    const finalTargetY = treeTopY + p.t * treeHeight + Math.sin(theta) * focusedR3d * 0.14;
+
+                    const x = cx + p.startX * (1 - ease) + (finalTargetX - cx) * ease;
+                    const y = (treeTopY + treeHeight * 0.5) + p.startY * (1 - ease) + (finalTargetY - (treeTopY + treeHeight * 0.5)) * ease;
+
+                    return { p, x, y, z };
+                }).sort((a, b) => a.z - b.z);
+
+                if (treeConvergencePulse > 0) {
+                    treeConvergencePulse = Math.max(0, treeConvergencePulse - 0.015);
+                }
+
+                for (const item of projected) {
+                    const { p, x, y, z } = item;
+                    p.twinklePhase += p.twinkleSpeed;
+                    const twinkle = 0.55 + 0.45 * Math.sin(p.twinklePhase);
+                    const depthScale = 0.8 + 0.38 * ((z / (treeBaseRadius || 1)) + 1) * 0.5;
+                    const boostScale = treeConvergencePulse > 0 ? 1 + Math.sin(treeConvergencePulse * Math.PI) * 0.32 : 1;
+                    const r = p.size * depthScale * boostScale * (p.isInteractiveOrb ? (0.92 + 0.25 * twinkle) : 1);
+
+                    fxCtx.save();
+                    fxCtx.globalAlpha = Math.min(1, ease * (0.48 + 0.52 * twinkle));
+                    if (p.isInteractiveOrb || treeConvergencePulse > 0) {
+                        fxCtx.shadowColor = treeConvergencePulse > 0 ? '#ffffff' : p.glowColor;
+                        fxCtx.shadowBlur = treeConvergencePulse > 0 ? 20 : 14;
+                    }
+                    fxCtx.fillStyle = p.color;
+                    fxCtx.beginPath();
+                    fxCtx.arc(x, y, r, 0, Math.PI * 2);
+                    fxCtx.fill();
+                    fxCtx.restore();
+                }
+
+                if (ease > 0.35) {
+                    const starBoost = treeConvergencePulse > 0 ? 1 + Math.sin(treeConvergencePulse * Math.PI) * 0.35 : 1;
+                    const starScale = Math.min(1, (ease - 0.35) / 0.65) * starBoost;
+                    drawGlowingPinkStar(fxCtx, cx, treeTopY - 8, 19 * starScale, 8.5 * starScale);
+                }
+
+                const bunnyList = hoppingBunnies
+                    .map(b => {
+                        b.angle += b.speed;
+                        b.hopPhase += 0.085;
+                        const bx = cx + Math.cos(b.angle) * Math.min(b.orbitRx, treeBaseRadius * 1.15);
+                        const bz = Math.sin(b.angle) * b.orbitRy;
+                        const by = groundY + bz * 0.45;
+                        const hopWave = Math.sin(b.hopPhase);
+                        const moveDir = -Math.sin(b.angle) * Math.sign(b.speed);
+                        return { bx, by, bz, hopWave, moveDir, scale: b.scale };
+                    })
+                    .sort((a, b) => a.bz - b.bz);
+
+                for (const bun of bunnyList) {
+                    drawHoppingBunny(fxCtx, bun.bx, bun.by, bun.hopWave, bun.moveDir, bun.scale);
+                }
+
+                const neonPoints = neonLights
+                    .map(nl => {
+                        nl.baseAngle += nl.speed;
+                        nl.pulsePhase += 0.08;
+                        const layerRadius = Math.pow(nl.t, 0.86) * treeBaseRadius * ease + (nl.orbitExtra * 0.45) * ease;
+                        const nx = cx + Math.cos(nl.baseAngle) * layerRadius;
+                        const nz = Math.sin(nl.baseAngle) * layerRadius;
+                        const ny = treeTopY + nl.t * treeHeight + nz * 0.14;
+                        return { nx, ny, nz, nl };
+                    })
+                    .sort((a, b) => a.nz - b.nz);
+
+                for (const item of neonPoints) {
+                    drawNeonBulb(fxCtx, item.nx, item.ny, item.nl.radius * ease, item.nl.pulsePhase, item.nl.coreColor, item.nl.glowColor);
+                }
+
+                const butterflyList = neonButterflies
+                    .map(bf => {
+                        bf.angle += bf.speed;
+                        bf.wingPhase += 0.24;
+                        bf.verticalBobPhase += 0.05;
+                        const coneLimit = Math.max(36, Math.pow(bf.heightRatio, 0.86) * treeBaseRadius * 1.15);
+                        const rOrbit = Math.min(bf.orbitRadius, coneLimit + 26) * ease;
+                        const bx = cx + Math.cos(bf.angle) * rOrbit;
+                        const bz = Math.sin(bf.angle) * rOrbit;
+                        const by = treeTopY + bf.heightRatio * treeHeight + Math.sin(bf.verticalBobPhase) * 11 + bz * 0.14;
+                        const moveDir = -Math.sin(bf.angle) * Math.sign(bf.speed);
+                        return { bx, by, bz, wingFlap: bf.wingPhase, moveDir, scale: bf.scale * ease, pal: bf };
+                    })
+                    .sort((a, b) => a.bz - b.bz);
+
+                for (const bfly of butterflyList) {
+                    drawNeonButterfly(fxCtx, bfly.bx, bfly.by, bfly.wingFlap, bfly.moveDir, bfly.scale, bfly.pal);
+                }
+            }
+
+            for (let i = tapSparkles.length - 1; i >= 0; i--) {
+                const sp = tapSparkles[i];
+                sp.x += sp.vx;
+                sp.y += sp.vy;
+                sp.alpha -= 0.025;
+                if (sp.alpha <= 0) {
+                    tapSparkles.splice(i, 1);
+                    continue;
+                }
+                fxCtx.save();
+                fxCtx.globalAlpha = Math.max(0, sp.alpha);
+                fxCtx.fillStyle = sp.color;
+                fxCtx.beginPath();
+                fxCtx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+                fxCtx.fill();
+                fxCtx.restore();
+            }
+        }
+
+        // Đóng popup Polaroid nếu có mở
+        function closeTreePhotoPopup(e) {
+            if (e && e.target !== e.currentTarget) return;
+            const popup = document.getElementById('treePhotoPopup');
+            popup.classList.add('hidden');
+            popup.classList.remove('flex');
+        }
+
+        // Vào màn hình trưng bày cây thông
+        function enterTreeStage() {
+            currentStage = 2;
+            showTree = true;
+            treeFormationProgress = 0.05;
+            document.getElementById('stage3Letter').classList.add('hidden');
+            document.getElementById('stage3Letter').classList.remove('flex');
+            document.getElementById('stage4OrbitStage').classList.add('hidden');
+            document.getElementById('stage4OrbitStage').classList.remove('flex');
+
+            const overlay = document.getElementById('stage2TreeOverlay');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+
+        // Hiệu ứng gõ chữ từng ký tự cho tâm thư
+        let typeWriterTimer = null;
+
+        function startTypewriterLetter(fullText) {
+            clearTimeout(typeWriterTimer);
+            const container = document.getElementById('letterTypedContainer');
+            container.textContent = '';
+            let i = 0;
+
+            function step() {
+                if (i < fullText.length) {
+                    container.textContent += fullText[i];
+                    i++;
+                    typeWriterTimer = setTimeout(step, 24);
+                }
+            }
+            step();
+        }
+
+        // Mở tâm thư Giáng sinh
+        function openLoveLetterStage() {
+            currentStage = 3;
+            const stage3 = document.getElementById('stage3Letter');
+            stage3.classList.remove('hidden');
+            stage3.classList.add('flex');
+            startTypewriterLetter(config.letterText);
+        }
+
+        // Quay lại màn hình cây thông từ tâm thư
+        function backToTreeStage() {
+            clearTimeout(typeWriterTimer);
+            currentStage = 2;
+            showTree = true;
+            const stage3 = document.getElementById('stage3Letter');
+            stage3.classList.add('hidden');
+            stage3.classList.remove('flex');
+            document.getElementById('stage2TreeOverlay').classList.remove('hidden');
+            document.getElementById('stage2TreeOverlay').classList.add('flex');
+        }
+
+        // Vòng xoay ảnh 3D quanh cây thông khi mở hộp quà
+        let orbitOpened = false;
+        let orbitAngle = 0;
+        let orbitDragActive = false;
+        let orbitLastX = 0;
+        let orbitVelocity = 0.0055;
+        let orbitCardEls = [];
+        let lightboxCurrentIndex = 0;
+
+        function enterGiftOrbitStage() {
+            clearTimeout(typeWriterTimer);
+            currentStage = 4;
+            showTree = true;
+            treeFormationProgress = 1;
+
+            document.getElementById('stage3Letter').classList.add('hidden');
+            document.getElementById('stage3Letter').classList.remove('flex');
+            document.getElementById('stage2TreeOverlay').classList.add('hidden');
+            document.getElementById('stage2TreeOverlay').classList.remove('flex');
+
+            const stage4 = document.getElementById('stage4OrbitStage');
+            stage4.classList.remove('hidden');
+            stage4.classList.add('flex');
+
+            if (!orbitOpened) {
+                document.getElementById('giftBoxTrigger').classList.remove('hidden');
+                document.getElementById('orbitHintPill').classList.add('hidden');
+            }
+        }
+
+        function openSecretGiftBox() {
+            if (orbitOpened) return;
+            orbitOpened = true;
+            document.getElementById('giftBoxTrigger').classList.add('hidden');
+            document.getElementById('orbitHintPill').classList.remove('hidden');
+
+            const cx = fxCanvas.width * 0.5;
+            const cy = fxCanvas.height * 0.52;
+            for (let i = 0; i < 42; i++) {
+                const a = (Math.PI * 2 * i) / 42;
+                const spd = 2.2 + Math.random() * 4.5;
+                tapSparkles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(a) * spd,
+                    vy: Math.sin(a) * spd,
+                    r: 2.5 + Math.random() * 2.5,
+                    alpha: 1,
+                    color: i % 2 === 0 ? '#ffffff' : '#f472b6'
+                });
+            }
+
+            buildOrbitPhotoCards();
+        }
+
+        function buildOrbitPhotoCards() {
+            const container = document.getElementById('orbit3dContainer');
+            container.innerHTML = '';
+            orbitCardEls = [];
+
+            const photos = getActivePhotos();
+            const count = photos.length;
+
+            for (let i = 0; i < count; i++) {
+                const card = document.createElement('div');
+                card.className = 'fixed w-20 h-28 sm:w-24 sm:h-32 rounded-2xl overflow-hidden border-2 border-white/85 shadow-[0_0_24px_rgba(244,114,182,0.65)] bg-slate-900 pointer-events-auto cursor-pointer transition-shadow hover:shadow-[0_0_32px_rgba(255,255,255,0.95)]';
+                card.style.left = '0px';
+                card.style.top = '0px';
+                card.style.transformOrigin = 'center center';
+
+                const img = document.createElement('img');
+                img.src = photos[i];
+                img.alt = `Ảnh kỷ niệm ${i + 1}`;
+                img.dataset.photoIdx = String(i);
+                img.onerror = function () { handleImageFallback(this); };
+                img.className = 'w-full h-full object-cover pointer-events-none';
+
+                card.appendChild(img);
+                card.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openLightbox(i);
+                });
+
+                container.appendChild(card);
+                orbitCardEls.push({ el: card, img, baseTheta: (Math.PI * 2 * i) / count, index: i });
+            }
+        }
+
+        function updateOrbit3DCards() {
+            if (!orbitOpened || orbitCardEls.length === 0) return;
+
+            if (!orbitDragActive) {
+                orbitAngle += orbitVelocity;
+            }
+
+            const cx = window.innerWidth * 0.5;
+            const cy = window.innerHeight * 0.46;
+            const rx = Math.min(window.innerWidth * 0.36, 210);
+            const ry = 36;
+            const photos = getActivePhotos();
+
+            for (const item of orbitCardEls) {
+                if (item.img.src !== photos[item.index % photos.length]) {
+                    item.img.dataset.fallbackApplied = '0';
+                    item.img.dataset.photoIdx = String(item.index % photos.length);
+                    item.img.src = photos[item.index % photos.length];
+                }
+
+                const theta = item.baseTheta + orbitAngle;
+                const x = cx + Math.cos(theta) * rx;
+                const z = Math.sin(theta);
+                const y = cy + z * ry + Math.sin(theta * 2) * 10;
+
+                const depthNorm = (z + 1) * 0.5;
+                const scale = 0.62 + depthNorm * 0.52;
+                const opacity = 0.42 + depthNorm * 0.58;
+                const zIndex = z > 0 ? 32 : 20;
+
+                item.el.style.zIndex = String(zIndex);
+                item.el.style.opacity = opacity.toFixed(2);
+                item.el.style.transform = `translate3d(${(x - item.el.offsetWidth * 0.5).toFixed(1)}px, ${(y - item.el.offsetHeight * 0.5).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+            }
+        }
+
+        // Kéo xoay vòng ảnh 3D bằng chuột hoặc cảm ứng
+        window.addEventListener('pointerdown', (e) => {
+            if (currentStage !== 4 || !orbitOpened) return;
+            if (e.target.closest('#photoLightbox') || e.target.closest('#customizeModal')) return;
+            orbitDragActive = true;
+            orbitLastX = e.clientX;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!orbitDragActive) return;
+            const dx = e.clientX - orbitLastX;
+            orbitLastX = e.clientX;
+            orbitVelocity = dx * 0.008;
+            orbitAngle += orbitVelocity;
+        });
+
+        window.addEventListener('pointerup', () => {
+            if (!orbitDragActive) return;
+            orbitDragActive = false;
+            if (Math.abs(orbitVelocity) < 0.003) {
+                orbitVelocity = orbitVelocity >= 0 ? 0.0055 : -0.0055;
+            }
+        });
+
+        // Mở Lightbox xem phóng to ảnh
+        function openLightbox(photoIndex) {
+            const photos = getActivePhotos();
+            lightboxCurrentIndex = ((photoIndex % photos.length) + photos.length) % photos.length;
+            seenOrbitPhotoIndices.add(lightboxCurrentIndex);
+
+            const lb = document.getElementById('photoLightbox');
+            const img = document.getElementById('lightboxImage');
+            const counter = document.getElementById('lightboxCounter');
+
+            img.dataset.fallbackApplied = '0';
+            img.dataset.photoIdx = String(lightboxCurrentIndex);
+            img.src = photos[lightboxCurrentIndex];
+            counter.textContent = `${lightboxCurrentIndex + 1} / ${photos.length} • ${PHOTO_CAPTIONS[lightboxCurrentIndex % PHOTO_CAPTIONS.length]}`;
+
+            lb.classList.remove('hidden');
+            lb.classList.add('flex');
+            requestAnimationFrame(() => {
+                lb.style.opacity = '1';
+            });
+
+            if (seenOrbitPhotoIndices.size >= photos.length) {
+                triggerTreeConvergenceCelebration('orbit');
+            } else {
+                const orbitPill = document.getElementById('orbitHintPill');
+                if (orbitPill && !orbitPill.classList.contains('hidden')) {
+                    orbitPill.textContent = `✨ Đã xem ${seenOrbitPhotoIndices.size}/${photos.length} đốm sáng 3D • Vuốt xoay hoặc chạm ảnh tiếp ✨`;
+                }
+            }
+        }
+
+        function closeLightbox(e) {
+            if (e && e.target !== e.currentTarget) return;
+            const lb = document.getElementById('photoLightbox');
+            lb.style.opacity = '0';
+            setTimeout(() => {
+                lb.classList.add('hidden');
+                lb.classList.remove('flex');
+            }, 180);
+        }
+
+        function navigateLightbox(step) {
+            const photos = getActivePhotos();
+            lightboxCurrentIndex = (lightboxCurrentIndex + step + photos.length) % photos.length;
+            seenOrbitPhotoIndices.add(lightboxCurrentIndex);
+
+            const img = document.getElementById('lightboxImage');
+            const counter = document.getElementById('lightboxCounter');
+
+            img.style.opacity = '0.35';
+            setTimeout(() => {
+                img.dataset.fallbackApplied = '0';
+                img.dataset.photoIdx = String(lightboxCurrentIndex);
+                img.src = photos[lightboxCurrentIndex];
+                counter.textContent = `${lightboxCurrentIndex + 1} / ${photos.length} • ${PHOTO_CAPTIONS[lightboxCurrentIndex % PHOTO_CAPTIONS.length]}`;
+                img.style.opacity = '1';
+            }, 130);
+
+            if (seenOrbitPhotoIndices.size >= photos.length) {
+                triggerTreeConvergenceCelebration('orbit');
+            }
+        }
+
+        // Modal tùy chỉnh nội dung, ảnh và nhạc
+        function openCustomizeModal() {
+            document.getElementById('cfgPasscode').value = config.passcode;
+            document.getElementById('cfgLockTitle').value = config.lockTitle;
+            document.getElementById('cfgLockSubtitle').value = config.lockSubtitle;
+            document.getElementById('cfgLockHint').value = config.lockHint;
+            document.getElementById('cfgOpenLetterBtn').value = config.openLetterBtnText;
+            document.getElementById('cfgLetterText').value = config.letterText;
+            document.getElementById('cfgAudioUrl').value = config.audioUrl;
+
+            const modal = document.getElementById('customizeModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCustomizeModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            const modal = document.getElementById('customizeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleAudioFileUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const objectUrl = URL.createObjectURL(file);
+            config.audioUrl = objectUrl;
+            document.getElementById('cfgAudioUrl').value = objectUrl;
+            document.getElementById('audioUploadLabel').textContent = `Đã chọn: ${file.name}`;
+        }
+
+        function handlePhotoUpload(e) {
+            const files = Array.from(e.target.files || []);
+            if (files.length === 0) return;
+
+            const readers = files.map(file => new Promise((resolve) => {
+                const r = new FileReader();
+                r.onload = () => resolve(r.result);
+                r.readAsDataURL(file);
+            }));
+
+            Promise.all(readers).then(results => {
+                userSelectedPhotos = results;
+                seenOrbitPhotoIndices.clear();
+                document.getElementById('uploadCountLabel').textContent = `Đã chọn ${results.length} ảnh của bạn!`;
+                if (orbitOpened) {
+                    buildOrbitPhotoCards();
+                }
+            });
+        }
+
+        function saveCustomConfig() {
+            const codeVal = (document.getElementById('cfgPasscode').value || '').trim();
+            if (!/^\d{4}$/.test(codeVal)) {
+                showToast('Mật khẩu cần gồm đúng 4 chữ số nhé!');
+                return;
+            }
+
+            config.passcode = codeVal;
+            config.lockTitle = document.getElementById('cfgLockTitle').value.trim() || DEFAULT_CONFIG.lockTitle;
+            config.lockSubtitle = document.getElementById('cfgLockSubtitle').value.trim() || DEFAULT_CONFIG.lockSubtitle;
+            config.lockHint = document.getElementById('cfgLockHint').value.trim() || DEFAULT_CONFIG.lockHint;
+            config.openLetterBtnText = document.getElementById('cfgOpenLetterBtn').value.trim() || DEFAULT_CONFIG.openLetterBtnText;
+            config.letterText = document.getElementById('cfgLetterText').value || DEFAULT_CONFIG.letterText;
+            config.audioUrl = document.getElementById('cfgAudioUrl').value.trim() || DEFAULT_CONFIG.audioUrl;
+
+            applyConfigToUI();
+            if (orbitOpened) {
+                buildOrbitPhotoCards();
+            }
+            closeCustomizeModal();
+            showToast('Đã lưu và áp dụng tùy chỉnh thành công! 💖');
+        }
+
+        function resetAllDefaults() {
+            config = { ...DEFAULT_CONFIG };
+            userSelectedPhotos = [];
+            seenOrbitPhotoIndices.clear();
+            document.getElementById('cfgPasscode').value = config.passcode;
+            document.getElementById('cfgLockTitle').value = config.lockTitle;
+            document.getElementById('cfgLockSubtitle').value = config.lockSubtitle;
+            document.getElementById('cfgLockHint').value = config.lockHint;
+            document.getElementById('cfgOpenLetterBtn').value = config.openLetterBtnText;
+            document.getElementById('cfgLetterText').value = config.letterText;
+            document.getElementById('cfgAudioUrl').value = config.audioUrl;
+            document.getElementById('uploadCountLabel').textContent = 'Đặt file ảnh chung thư mục với file HTML hoặc chọn ảnh tại đây để hiển thị ảnh của bạn.';
+            applyConfigToUI();
+            if (orbitOpened) {
+                buildOrbitPhotoCards();
+            }
+            showToast('Đã khôi phục cấu hình mặc định ✨');
+        }
+
+        function mainAnimationLoop() {
+            renderBgStarsAndSnow();
+            renderMainFx();
+            updateOrbit3DCards();
+            requestAnimationFrame(mainAnimationLoop);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeStarCanvas();
+            resizeFxCanvas();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            resizeStarCanvas();
+            resizeFxCanvas();
+            initBgStarsAndSnow();
+            buildWhiteSilverTreeParticles();
+            initNeonLights();
+            initNeonButterflies();
+            initHoppingBunnies();
+            applyConfigToUI();
+            updatePinDots(false);
+            mainAnimationLoop();
+        });
+    </script>
+</body>
+</html>
